@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+venv/
+__pycache__/
+*.pyc
+node_modules/
+frontend/dist/
+.DS_Store
+*.wav
+*.m4a
+
+/test_ai.py
+/test_speech.py
+/test_voice.py

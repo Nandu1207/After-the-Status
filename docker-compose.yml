@@ -1,0 +1,9 @@
+
+services:
+  backend:
+    build: .
+    environment:
+      SARVAM_API_KEY: "${SARVAM_API_KEY:-}"
+      ATS_MAX_PROVIDER_CALLS: "${ATS_MAX_PROVIDER_CALLS:-150}"
+    ports:
+      - "8000:8000"
