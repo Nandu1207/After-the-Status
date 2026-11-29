@@ -74,16 +74,19 @@ async def turn(body:Turn):
         if len(history)>20: raise HTTPException(400,'Please start a new case.')
         degraded=False
         try:
+            if not os.getenv('SARVAM_API_KEY'):
+                raise RuntimeError('Offline mode')
             debit(s)
             data=await providers.extract(history,s['style'],{**s['case'],'constraints':constraints(history,s['case'])},body.finish)
         except Exception as exc:
-            if not is_bank_case(history) and not payment_case(history) and not re.search(r'income certificate|ఆదాయ|आय प्रमाण', ' '.join(x['text'] for x in history), re.I):
+            if not is_bank_case(history) and not payment_case(history) and not re.search(r'income certificate|residence certificate|ఆదాయ|आय प्रमाण', ' '.join(x['text'] for x in history), re.I):
                 raise api_error(exc)
-            api_error(exc)  # pause on provider access/billing failures, including SDK errors
+            if os.getenv('SARVAM_API_KEY'):
+                api_error(exc)
             # Explicitly limited local fallback, never pretend the language model ran.
             degraded=True; data={'style':style_guess(text,s['style'])}
             joined=' '.join(x['text'] for x in history)
-            for k,pattern in [('service',r'income certificate|scholarship|ఆదాయ ధృవపత్రం|आय प्रमाणपत्र'),('status',r'address deficient|deficient|bank(?: account)? verification failed'),('affected_field',r'address|చిరునామా|पता')]:
+            for k,pattern in [('service',r'income certificate|residence certificate|scholarship|ఆదాయ ధృవపత్రం|आय प्रमाणपत्र'),('status',r'address deficient|returned for clarification|deficient|bank(?: account)? verification failed'),('affected_field',r'address|చిరునామా|पता')]:
                 m=re.search(pattern,joined,re.I)
                 if m: data[k]=m.group(0)
         try: result,state=resolve(data,history,s['style'],s['case'],body.finish)

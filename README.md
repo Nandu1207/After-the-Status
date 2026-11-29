@@ -13,7 +13,7 @@ Citizens applying for government services often receive application statuses suc
 - Rejected
 - Bank verification failed
 
-These statuses communicate that something is wrong, but frequently leave citizens uncertain about what went wrong, which documents are required, whom to approach and what to do next.
+These statuses frequently leave citizens uncertain about what went wrong, which documents are required, whom to approach and what to do next.
 
 This uncertainty can result in repeated office visits, unnecessary expenses, dependence on intermediaries and delays in accessing essential public services.
 
@@ -31,10 +31,12 @@ The objective is not merely to explain what happened, but to help citizens under
 - **Multilingual communication:** English, Telugu, Hindi and mixed-language interaction.
 - **Context-aware conversations:** Retains relevant information across follow-up questions.
 - **Progressive questioning:** Asks focused questions instead of presenting lengthy forms.
-- **Civic Action Card:** Organizes guidance into three stages, covering the issue, practical next steps and further assistance.
+- **Civic Action Card:** Organizes guidance into three stages covering the issue, practical next steps and further assistance.
+- **Dynamic guidance:** Updates existing recommendations when citizens provide additional information.
 - **Source-backed guidance:** Incorporates official references for selected Andhra Pradesh civic-service scenarios.
 - **Multiple input options:** Voice, typed text, pasted notices and screenshot uploads.
 - **Fictional demonstrations:** Explore representative civic-service problems without providing personal information.
+- **Automatic keyless mode:** Provides limited local rule-based guidance without an external AI API key.
 - **Privacy safeguards:** Temporary sessions, best-effort sensitive-information masking and backend-only API credentials.
 
 ## What Makes It Different?
@@ -43,21 +45,23 @@ After the Status is designed around the post-application journey rather than gen
 
 It combines conversational AI with structured civic knowledge, conversation continuity, workflow safeguards and actionable guidance.
 
-The application distinguishes confirmed information from possible explanations and avoids presenting unverified administrative procedures as facts.
+Unlike a conventional chatbot, the application progressively investigates the citizen's situation and organizes recommendations into a navigable Action Card.
 
-It is designed to support citizens in making informed decisions rather than making decisions on their behalf.
+It distinguishes confirmed information from possible explanations and avoids presenting unverified administrative procedures as facts.
+
+The application supports citizens in making informed decisions rather than making decisions on their behalf.
 
 ## Supported Pilot Scenarios
 
-### 1. Income Certificate — Address Deficiency
+### 1. Income Certificate - Address Deficiency
 
 Helps citizens understand discrepancies between their application address and supporting documents, including situations where updated address proof is unavailable.
 
-### 2. Residence Certificate — Address Clarification
+### 2. Residence Certificate - Address Clarification
 
 Helps citizens understand address-related clarification notices and identify information that may need to be verified.
 
-### 3. Post-Matric Scholarship — Bank Verification Failure
+### 3. Post-Matric Scholarship - Bank Verification Failure
 
 Helps citizens distinguish possible bank-validation issues from Aadhaar-based Direct Benefit Transfer requirements without assuming that NPCI mapping is necessarily the cause.
 
@@ -69,9 +73,9 @@ Detailed source-backed rules focus on Andhra Pradesh income-certificate and post
 |---|---|
 | Frontend | React, Vite, CSS |
 | Backend | Python, FastAPI |
-| Speech-to-Text | Sarvam AI — Saaras v4 |
+| Speech-to-Text | Sarvam AI - Saaras v4 |
 | Conversational AI | Sarvam AI |
-| Text-to-Speech | Sarvam AI — Bulbul v3 |
+| Text-to-Speech | Sarvam AI - Bulbul v3 |
 | Screenshot Processing | Tesseract OCR |
 | Civic Knowledge | Structured Python rules and official references |
 | Testing | Python unittest, Node.js test runner |
@@ -88,13 +92,19 @@ React Frontend
    |
 FastAPI Backend
    |
-Speech Processing and Information Extraction
+API Key Availability
+   |
+   +-- Online: Sarvam AI Processing
+   |
+   +-- Keyless: Local Rule-Based Processing
    |
 Conversation Context and Civic Knowledge
    |
 Workflow and Safety Validation
    |
-Civic Action Card + Spoken Guidance
+Civic Action Card
+   |
+Spoken Guidance (when API access is available)
 ```
 
 ## Getting Started
@@ -104,14 +114,19 @@ Civic Action Card + Spoken Guidance
 - Docker
 - Docker Compose
 
-### Run the Application
+### Run Without an API Key
 
-Clone this repository and open its root directory.
-
-Run:
+Clone the repository:
 
 ```bash
-docker compose up --build
+git clone https://github.com/Nandu1207/After-the-Status.git
+cd After-the-Status
+```
+
+Start the application:
+
+```bash
+docker compose up
 ```
 
 Open:
@@ -120,17 +135,29 @@ http://localhost:8000
 
 The frontend and backend are served through port 8000.
 
-To stop the application:
+No API key or .env file is required to start the application.
 
-```bash
-docker compose down
-```
+### Operating Modes
 
-### API Key Configuration
+| Feature | Online Mode | Keyless Mode |
+|---|---|---|
+| Voice recording | Available | Displays an API key alert |
+| Spoken responses | Available | Unavailable |
+| AI-powered reasoning | Available | Limited local rules |
+| Typed input | Available | Available |
+| Pasted notices | Available | Available |
+| Fictional demos | Available | Supported pilot scenarios |
+| Civic Action Cards | Available | Available for supported cases |
+| Conversation continuity | Available | Available |
+| Official reference links | Available | Available for relevant cases |
 
-The application starts and displays its main interface without an API key or a `.env` file.
+Online mode requires a valid Sarvam API key, internet access and available provider credits.
 
-For full voice and AI-powered functionality, copy the example environment file:
+Keyless mode uses local rule-based guidance without making Sarvam API requests for supported text conversations.
+
+### Enable Full Voice Functionality
+
+Create a local environment file:
 
 ```bash
 cp .env.example .env
@@ -142,35 +169,149 @@ Configure your own Sarvam API key:
 SARVAM_API_KEY=your_api_key_here
 ```
 
-Restart the application after configuring the key.
+Restart the application:
 
-API credentials remain on the backend and must never be committed to the repository.
+```bash
+docker compose down
+docker compose up
+```
 
-Without an API key, the main interface remains accessible and unavailable AI services display a warning. Full conversation and fictional demo progression are not guaranteed in keyless mode.
+API credentials remain on the backend and must never be committed to GitHub.
 
-## Demonstration Scenarios
+### Explicitly Test Without API Credentials
 
-### Income Certificate
+If a local API key is already configured, stop the running application and execute:
 
-Try saying:
+```bash
+env SARVAM_API_KEY= docker compose --env-file /dev/null up --build
+```
 
-"My Andhra Pradesh income certificate says address deficient."
+This allows keyless testing without modifying the saved .env file.
 
-Explain that the application contains your new address, but your supporting documents contain your old address.
+### Stop the Application
 
-The assistant identifies relevant information and provides guidance without inventing accepted alternative documents or guaranteed correction procedures.
+```bash
+docker compose down
+```
 
-### Scholarship
+## Judge Testing Guide
 
-Try saying:
+The following scenarios help evaluators explore the application without sharing personal information or configuring an API key.
 
-"My Andhra Pradesh post-matric scholarship says bank verification failed."
+### Quick Interface Test
 
-Explain that no specific failure reason is shown and that your account details appear correct.
+1. Open http://localhost:8000.
+2. Click **Speak about your application**.
+3. Click **Start recording**.
+4. In keyless mode, an alert explains that voice recording requires an API key.
+5. Continue using typed input or select **Try a fictional demo**.
 
-The assistant provides conditional verification guidance and relevant official references without assuming the exact cause of failure.
+### How to Enter Follow-Up Responses
 
-Use fictional information during demonstrations.
+1. Click **Paste SMS or type / Upload screenshot**.
+2. Enter your response in the text area.
+3. Click **Use my explanation**.
+4. Answer relevant follow-up questions or select **Get safe next steps** when available.
+
+### Scenario 1: Income Certificate - Address Deficiency
+
+Select **Try a fictional demo** and choose:
+
+**Income certificate - address deficient**
+
+Suggested follow-up responses:
+
+> I recently moved to a new house. My application has my current address, but my supporting documents have my old address.
+
+> I do not have new address proof.
+
+> I live in a rented house.
+
+> My owner is not willing to provide a rental agreement.
+
+Observe how the assistant investigates the situation and generates practical guidance without inventing accepted alternative documents.
+
+### Scenario 2: Residence Certificate - Address Mismatch
+
+Select **Try a fictional demo** and choose:
+
+**Residence certificate - address mismatch**
+
+Review and confirm the fictional notice.
+
+Select **Get safe next steps**, or answer the follow-up question.
+
+Provide additional context:
+
+> I recently moved to a new house. My application has my current address, but my supporting documents have my old address. I don't have new address proof.
+
+If asked about your housing situation, respond:
+
+> I live in a rented house.
+
+Observe how the guidance updates while retaining the previous conversation.
+
+### Scenario 3: Scholarship - Bank Verification Failed
+
+Select **Try a fictional demo** and choose:
+
+**Scholarship - bank verification failed**
+
+Suggested responses to relevant follow-up questions:
+
+> No specific reason for the verification failure is shown.
+
+> My name matches the bank records.
+
+> My bank account is active and the IFSC is correct.
+
+The guidance aims to distinguish possible verification issues from scheme-specific DBT requirements without assuming that NPCI mapping is necessarily the cause.
+
+These are suggested test inputs, not fixed scripts. Follow-up questions and guidance may vary depending on conversation context and operating mode.
+
+### Exploring the Civic Action Card
+
+The Civic Action Card presents guidance in three stages:
+
+**Stage 1 - Understanding the issue**
+
+Explains the known information, possible causes and remaining uncertainty.
+
+**Stage 2 - Practical next steps**
+
+Provides an actionable checklist and relevant official references where available.
+
+**Stage 3 - Final assistance**
+
+Provides further guidance or a specific question to ask the issuing authority.
+
+Users can navigate between stages using **Next** and **Back**.
+
+Additional information can update existing guidance without automatically returning to Stage 1.
+
+The final **Done** button completes the current guidance while keeping the Action Card and conversation available.
+
+**Start again** creates a fresh conversation.
+
+## Online Voice Demonstration
+
+With a valid Sarvam API key, users can speak naturally in English, Telugu, Hindi or mixed languages.
+
+Example English input:
+
+> My income certificate application says address deficient. What should I do?
+
+Example Telugu-English input:
+
+> నేను income certificate కి apply చేశాను, but address deficient అని చూపిస్తుంది.
+
+Example Hindi-English input:
+
+> मैंने scholarship के लिए apply किया था, लेकिन bank verification failed दिखा रहा है।
+
+The assistant aims to detect the user's language, ask contextual follow-up questions and provide spoken guidance in a matching conversational style.
+
+Use fictional information throughout testing.
 
 ## Official References
 
@@ -194,4 +335,50 @@ These references are maintained in the local civic knowledge layer and are not r
 - Best-effort sensitive-information masking.
 - Confirmation of extracted notices before processing.
 - Bounded uploads and provider-request limits.
-- No
+- Raw voice is sent to Sarvam AI for transcription in online mode.
+- Do not provide Aadhaar numbers, OTPs, passwords, full addresses or other sensitive personal information.
+- No direct access to government systems.
+- No guaranteed approvals or invented official procedures.
+
+## Testing
+
+The repository includes backend and frontend automated tests.
+
+Manual prototype testing has covered:
+
+- Docker startup without API credentials.
+- Telugu-English voice interaction in online mode.
+- Contextual follow-up questions.
+- Keyless Civic Action Card generation.
+- Conversation continuity.
+- Dynamic guidance updates.
+- Action Card navigation.
+- Offline recording alert.
+- Final Action Card completion.
+
+Online voice functionality was tested before the final minor frontend modifications. The final recording alert and Done button were verified in keyless mode.
+
+## Current Limitations
+
+- This is an independent hackathon prototype, not an official government service.
+- Detailed civic knowledge focuses on selected Andhra Pradesh pilot scenarios.
+- Full voice and AI-powered reasoning require Sarvam API access.
+- Local rule-based guidance is more limited than online reasoning.
+- Some follow-up questions or terminology explanations may be incomplete or repetitive.
+- Language recognition and speech quality may vary.
+- Official references are maintained locally and may require updating when government procedures change.
+- Official reference websites require internet access.
+- The application cannot guarantee acceptance of documents, application correction or government approval.
+
+## Future Scope
+
+- Expand coverage across civic services and Indian states.
+- Improve regional-language explanations.
+- Extend source-backed civic knowledge.
+- Conduct usability testing with citizens.
+
+---
+
+**Government systems tell citizens their application status. After the Status helps them understand what to do next, in the language they naturally speak.**
+
+Developed for the India Runs on Voice Hackathon using AI-assisted development.
